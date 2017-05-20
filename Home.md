@@ -70,9 +70,10 @@ exec bash
 hadoop namenode -format
 
 ---------------**starting hadoop services(daemons)**-------------------
+
 start-all.sh 
 
-jps
+
 
 
 
