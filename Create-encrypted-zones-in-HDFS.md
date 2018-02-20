@@ -1,5 +1,4 @@
-Create encrypted zones in HDFS
-August 30, 2017Kannan
+
 Encryption at rest is the process of encrypting the data stored in the HDFS.
 
 This is a very advanced topic and to create an encryption zone you need to do below steps.
