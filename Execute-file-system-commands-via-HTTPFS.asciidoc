@@ -1,0 +1,34 @@
+HttpFS is a service that provides HTTP access to HDFS. i.e we can access the HDFS from other filesystems from browsers, and using programming languages.
+
+HttpFS has a REST HTTP API supporting all HDFS filesystem operations (both read and write).
+
+Using HttpFS, we can Read and write data in HDFS using HTTP utilities (such as curl or wget) and HTTP libraries from languages other than Java.
+
+Cloudera offers HttpFS role as part of the HDFS service and you can assign the HttpFS role to hosts during initial setup or at any time .
+
+
+If not assigned, go to HDFS – instances – Add role instances
+
+Select the host on which you want to assign HttpFS and finish (Client Deploy).
+
+
+
+Once added, you can see it in the HDFS – instances page. (Assigned for standby host)
+
+
+
+Now to execute filesystem commands, login to any nodes in the cluster.
+
+I logged into the master host and listing a file in the hdfs, /hadoop/conf directory.
+
+
+
+To execute the same command via HttpFS
+
+# curl ‘http://httpfshost:port/webhdfs/v1/hdfspath?op=OPERATION&user.name=user’
+
+Here our httpfs host is standby and the default port is 14000, operation for ls is LISTSTATUS and username is root.
+
+
+
+For more info on httpfs and webhdfs api commands, check
