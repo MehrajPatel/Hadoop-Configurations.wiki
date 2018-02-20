@@ -1,83 +1,50 @@
+Before installing CDH in our server, we’ve to make the below configuration changes in OS level for successful installation.
+
+Disable SELINUX 
+“Security-Enhanced Linux (SELinux) is a Linux kernel security module that provides a mechanism for supporting access control security policies”
+
+If SElinux is enabled, then cloudera server installation will fail in the server.
+
+To disable Selinux temporarily:
+
+# echo 0 > /selinux/enforce
+
+To disable Selinux, edit the selinux config file and set “selinux=disabled”
+Requires server restart
+
+# vi /etc/sysconfig/selinux
+selinux=disabled
+To check the status of selinux:
+#sestatus
+
+VM swappiness
+vm.swappiness is a Linux kernel parameter that controls how aggressively memory pages are swapped to disk. It can be set to a value between 0-100; the higher the value, the more aggressive the kernel is in seeking out inactive memory pages and swapping them to disk.
+
+To check VM swappiness value:
+
+cat /proc/sys/vm/swappiness
+On most systems, it is set to 60 by default. This is not suitable for Hadoop cluster nodes, because it can cause processes to get swapped out even when there is free memory available. This can affect stability and performance, and may cause problems such as lengthy garbage collection pauses for important system daemons.
+
+Cloudera recommends that you set this parameter to 10 or less; for example:
+
+# sysctl vm.swappiness=10 
+or
+# echo 10 > /proc/sys/vm/swappiness
+or
+# vi /etc/sysctl.conf
+vm.swappiness=10
  
-  Single Node Installation
 
-sudo apt-get update
+Hostname resolution
+If you’re not using any DNS server, then ensure that your hostname details are updated with fqdn in /etc/hosts file.
 
-ssh-keygen 
+Other recommendations:
 
-cat ~/.ssh/id_rsa.pub >> ~/.ssh/authorized_keys
+In fstab, mount disks with “noatime” option as we don’t the disks to store the blocks accessed time in memory.
+# cat /etc/fstab
+/dev/sda2 /hadoop ext3 noatime,defaults 0 0
+Most Linux platforms supported by CDH 5 include a feature called transparent hugepage compaction which interacts poorly with Hadoop workloads and can seriously degrade performance.
+To disable THP, add the below entry in /etc/rc.local file
 
-----------**downloading and installing java (Hadoop requires a working Java 1.6+)**--------
-
-sudo apt-get install openjdk-7-jdk
-
-
------------------------------**downloading hadoop**------------------------
-
-wget http://apache.mirror.gtcomm.net/hadoop/common/hadoop-1.2.1/hadoop-1.2.1.tar.gz
-
-tar -xzvf hadoop-1.2.1.tar.gz
-
-sudo mv hadoop-1.2.1 /usr/local/hadoop
-
----------------------------**configuring bashrc linux env setup**---------------
-nano ~/.bashrc
-export HADOOP_PREFIX=/usr/local/hadoop/
-export PATH=$PATH:$HADOOP_PREFIX/bin
-export JAVA_HOME= /usr/lib/jvm/jre1.8.0_131
-export PATH=$PATH:$JAVA_HOME
-
-----**setting hadoop env**------
-nano /usr/local/hadoop/conf/hadoop-env.sh
-export JAVA_HOME=/usr/lib/jvm/java-7-openjdk-amd64
-export HADOOP_OPTS=-Djava.net.preferIPV4Stack=true
-
--------**configuring xml's**------
-nano /usr/local/hadoop/conf/core-site.xml
-<property>
-<name>fs.default.name</name>
-<value>hdfs://master.example.com:9000</value>
-</property>
-
-<property>
-<name>hadoop.tmp.dir</name>
-<value>/usr/local/hadoop/tmp</value>
-</property>
-
-nano /usr/local/hadoop/conf/hdfs-site.xml
-<property>
-<name>dfs.replication</name>
-<value>1</value>
-</property>
-
- nano /usr/local/hadoop/conf/mapred-site.xml
-<property>
-<name>mapred.job.tracker</name>
-<value>hdfs://master.example.com:9001</value>
-</property>
-
-----------**making tmp dir**---------
-
-mkdir /usr/local/hadoop/tmp
-
--------------**exec bash**-------
-
-
-exec bash
-
-----------------**formatting hadoop namenode**--------------
-
-hadoop namenode -format
-
----------------**starting hadoop services(daemons)**-------------------
-
-start-all.sh 
-
-
-
-
-
-
-
-
-
+# vi /etc/rc.local
+echo 'never' > /sys/kernel/mm/redhat_transparent_hugepage/defrag
