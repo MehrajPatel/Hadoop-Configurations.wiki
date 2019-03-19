@@ -1,4 +1,4 @@
-sudo yum install -y krb5-server 
+sudo yum install -y krb5-server krb5-workstation krb5-libs
 
 sudo vi /etc/krb5.conf
 
